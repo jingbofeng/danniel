@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>BYPMS Data Dashboard</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .status {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .refresh-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .refresh-btn:hover {
+            background-color: #0056b3;
+        }
+        .refresh-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .no-data {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 40px;
+        }
+        .loading {
+            text-align: center;
+            color: #007bff;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>BYPMS Data Dashboard</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div id="autoRefreshStatus" style="font-size: 12px; color: #28a745;">
+                    🔄 Auto-refresh: Loading...
+                </div>
+                <button id="refreshBtn" class="refresh-btn" onclick="refreshData()">
+                    Refresh Data
+                </button>
+            </div>
+        </div>
+
+        <div id="status" class="status">
+            {% if data.status == 'success' %}
+                <div class="status success">
+                    <strong>✓ Data loaded successfully</strong><br>
+                    Last updated: {{ data.last_updated }}
+                </div>
+            {% else %}
+                <div class="status error">
+                    <strong>⚠ {{ data.status }}</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="tableContainer">
+            {% if data.data and data.data|length > 0 %}
+                <table id="dataTable">
+                    <thead>
+                        <tr id="tableHeader">
+                            <th>Fetch Time / 获取时间</th>
+                            <th>Net Room Revenue / 间夜金额净房费</th>
+                            <th>Average Net Rate / 均价净房费</th>
+                            <th>Net RevPAR / RevPAR净房费</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        {% for row in data.data %}
+                        <tr{% if row["Fetch Time / 获取时间"].startswith("DAILY TOTAL") %} style="font-weight: bold; border-top: 2px solid #007bff; background-color: #f8f9fa;"{% endif %}>
+                            <td>{{ row["Fetch Time / 获取时间"] }}</td>
+                            <td>{{ row["Net Room Revenue / 间夜金额净房费"] }}</td>
+                            <td>{{ row["Average Net Rate / 均价净房费"] }}</td>
+                            <td>{{ row["Net RevPAR / RevPAR净房费"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div id="noDataMessage" class="no-data" style="display: none;">
+                    No data available. Click "Refresh Data" to fetch the latest information.
+                </div>
+            {% else %}
+                <table id="dataTable" style="display: none;">
+                    <thead>
+                        <tr id="tableHeader">
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                <div id="noDataMessage" class="no-data">
+                    No data available. Click "Refresh Data" to fetch the latest information.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        let currentData = {{ data|tojson }};
+
+        function renderTable(data) {
+            const dataTable = document.getElementById('dataTable');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (!data.data || data.data.length === 0) {
+                dataTable.style.display = 'none';
+                noDataMessage.style.display = 'block';
+                return;
+            }
+
+            const tableData = data.data;
+            // Define explicit column order
+            const headers = [
+                "Fetch Time / 获取时间",
+                "Net Room Revenue / 间夜金额净房费", 
+                "Average Net Rate / 均价净房费",
+                "Net RevPAR / RevPAR净房费"
+            ];
+            
+            const headerRow = document.getElementById('tableHeader');
+            headerRow.innerHTML = headers.map(header => `<th>${header}</th>`).join('');
+            
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = tableData.map(row => {
+                const isDailyTotal = row["Fetch Time / 获取时间"] && row["Fetch Time / 获取时间"].startsWith("DAILY TOTAL");
+                const rowStyle = isDailyTotal ? ' style="font-weight: bold; border-top: 2px solid #007bff; background-color: #f8f9fa;"' : '';
+                return `<tr${rowStyle}>${headers.map(header => `<td>${row[header] || ''}</td>`).join('')}</tr>`;
+            }).join('');
+            
+            dataTable.style.display = 'table';
+            noDataMessage.style.display = 'none';
+        }
+
+        function updateStatus(data) {
+            const statusDiv = document.getElementById('status');
+            if (data.status === 'success') {
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        <strong>✓ Data loaded successfully</strong><br>
+                        Last updated: ${data.last_updated}
+                    </div>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="status error">
+                        <strong>⚠ ${data.status}</strong>
+                    </div>
+                `;
+            }
+        }
+
+        function refreshData() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = 'Refreshing...';
+            
+            const dataTable = document.getElementById('dataTable');
+            const noDataMessage = document.getElementById('noDataMessage');
+            dataTable.style.display = 'none';
+            noDataMessage.innerHTML = '<div class="loading">Fetching latest data...</div>';
+            noDataMessage.style.display = 'block';
+
+            fetch('/api/refresh', { method: 'POST' })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.status === 'success') {
+                        return fetch('/api/data');
+                    } else {
+                        throw new Error(result.message || 'Failed to refresh data');
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    currentData = data;
+                    updateStatus(data);
+                    renderTable(data);
+                })
+                .catch(error => {
+                    console.error('Error refreshing data:', error);
+                    document.getElementById('status').innerHTML = `
+                        <div class="status error">
+                            <strong>⚠ Failed to refresh data</strong><br>
+                            ${error.message}
+                        </div>
+                    `;
+                    renderTable(currentData);
+                })
+                .finally(() => {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = 'Refresh Data';
+                });
+        }
+
+        // Auto-refresh functionality
+        let autoRefreshInterval;
+        let appConfig = { scheduled_minute: 13 }; // Default fallback
+        
+        function loadAppConfig() {
+            return fetch('/api/config')
+                .then(response => response.json())
+                .then(config => {
+                    appConfig = config;
+                    console.log('App config loaded:', config);
+                    // Update the auto-refresh status display
+                    document.getElementById('autoRefreshStatus').innerHTML = 
+                        `🔄 Auto-refresh: ON (30s) - Scheduled: :${config.scheduled_minute.toString().padStart(2, '0')}`;
+                })
+                .catch(error => {
+                    console.error('Error loading app config:', error);
+                });
+        }
+        
+        function checkForUpdates() {
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+                    // Check if we have new data
+                    if (data.last_updated !== currentData.last_updated) {
+                        // Check if this is likely a scheduled update using dynamic config
+                        const updateTime = new Date(data.last_updated);
+                        const minute = updateTime.getMinutes();
+                        const scheduledMinute = appConfig.scheduled_minute;
+                        
+                        // Allow a 2-minute window around the scheduled time to account for processing time
+                        const windowStart = (scheduledMinute - 1 + 60) % 60;
+                        const windowEnd = (scheduledMinute + 1) % 60;
+                        
+                        let isScheduledUpdate = false;
+                        if (windowStart <= windowEnd) {
+                            // Normal case (e.g., :12 to :14)
+                            isScheduledUpdate = minute >= windowStart && minute <= windowEnd;
+                        } else {
+                            // Wrap-around case (e.g., :59 to :01)
+                            isScheduledUpdate = minute >= windowStart || minute <= windowEnd;
+                        }
+                        
+                        if (isScheduledUpdate) {
+                            console.log(`Scheduled data update detected (${updateTime.getMinutes()}min, expected ~${scheduledMinute}min), refreshing display...`);
+                            currentData = data;
+                            updateStatus(data);
+                            renderTable(data);
+                        } else {
+                            console.log(`Manual data update detected (${updateTime.getMinutes()}min, scheduled at ${scheduledMinute}min), but not auto-refreshing (use manual refresh button)`);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking for updates:', error);
+                });
+        }
+        
+        function startAutoRefresh() {
+            // Check for updates every 30 seconds
+            autoRefreshInterval = setInterval(checkForUpdates, 30000);
+            document.getElementById('autoRefreshStatus').innerHTML = '🔄 Auto-refresh: ON (30s)';
+            document.getElementById('autoRefreshStatus').style.color = '#28a745';
+            console.log('Auto-refresh started - checking for updates every 30 seconds');
+        }
+        
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                document.getElementById('autoRefreshStatus').innerHTML = '⏸️ Auto-refresh: OFF';
+                document.getElementById('autoRefreshStatus').style.color = '#6c757d';
+                console.log('Auto-refresh stopped');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable(currentData);
+            // Load config first, then start auto-refresh
+            loadAppConfig().finally(() => {
+                startAutoRefresh(); // Start checking for updates automatically
+            });
+        });
+        
+        // Stop auto-refresh when page becomes hidden (saves resources)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopAutoRefresh();
+            } else {
+                startAutoRefresh();
+            }
+        });
+    </script>
+</body>
+</html>

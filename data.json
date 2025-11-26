@@ -1,0 +1,41 @@
+{
+  "data": [
+    {
+      "fetch_time": "2025-11-26T22:00:09.671257",
+      "Fetch Time / \u83b7\u53d6\u65f6\u95f4": "2025-11-26 22:00",
+      "Net Room Revenue / \u95f4\u591c\u91d1\u989d\u51c0\u623f\u8d39": 14243.91,
+      "Average Net Rate / \u5747\u4ef7\u51c0\u623f\u8d39": 219.14,
+      "Net RevPAR / RevPAR\u51c0\u623f\u8d39": 187.42
+    },
+    {
+      "fetch_time": "2025-11-26T22:05:13.708388",
+      "Fetch Time / \u83b7\u53d6\u65f6\u95f4": "2025-11-26 22:05",
+      "Net Room Revenue / \u95f4\u591c\u91d1\u989d\u51c0\u623f\u8d39": 14540.01,
+      "Average Net Rate / \u5747\u4ef7\u51c0\u623f\u8d39": 220.3,
+      "Net RevPAR / RevPAR\u51c0\u623f\u8d39": 191.32
+    },
+    {
+      "fetch_time": "2025-11-26T22:13:01.878615",
+      "Fetch Time / \u83b7\u53d6\u65f6\u95f4": "2025-11-26 22:13",
+      "Net Room Revenue / \u95f4\u591c\u91d1\u989d\u51c0\u623f\u8d39": 14540.01,
+      "Average Net Rate / \u5747\u4ef7\u51c0\u623f\u8d39": 220.3,
+      "Net RevPAR / RevPAR\u51c0\u623f\u8d39": 191.32
+    },
+    {
+      "fetch_time": "2025-11-26T22:21:01.562737",
+      "Fetch Time / \u83b7\u53d6\u65f6\u95f4": "2025-11-26 22:21",
+      "Net Room Revenue / \u95f4\u591c\u91d1\u989d\u51c0\u623f\u8d39": 14540.01,
+      "Average Net Rate / \u5747\u4ef7\u51c0\u623f\u8d39": 220.3,
+      "Net RevPAR / RevPAR\u51c0\u623f\u8d39": 191.32
+    },
+    {
+      "fetch_time": "2025-11-26T23:59:59",
+      "Fetch Time / \u83b7\u53d6\u65f6\u95f4": "DAILY TOTAL 2025-11-26 / \u65e5\u603b\u8ba1 2025-11-26",
+      "Net Room Revenue / \u95f4\u591c\u91d1\u989d\u51c0\u623f\u8d39": 14540.01,
+      "Average Net Rate / \u5747\u4ef7\u51c0\u623f\u8d39": 220.3,
+      "Net RevPAR / RevPAR\u51c0\u623f\u8d39": 191.32
+    }
+  ],
+  "last_updated": "2025-11-26T22:21:32.988603",
+  "status": "success"
+}
